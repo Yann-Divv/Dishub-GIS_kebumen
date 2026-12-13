@@ -15,6 +15,11 @@ use Illuminate\Http\Request;
 
 class PublicComplaintController extends Controller
 {
+    public function home(): Response
+    {
+        return Inertia::render('welcome');
+    }
+
     public function index(): Response
     {
         return Inertia::render('lapor/index', [

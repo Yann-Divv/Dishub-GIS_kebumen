@@ -27,7 +27,7 @@ export default function Lacak({ ticket, complaint }: Props) {
         <>
             <Head title="Lacak Pengaduan" />
 
-            <div className="mx-auto max-w-2xl space-y-6 p-4 py-10">
+            <main className="mx-auto max-w-2xl space-y-6 p-4 py-10">
                 <Button variant="ghost" size="sm" asChild>
                     <Link href="/">
                         <ArrowLeft /> Kembali ke peta
@@ -79,7 +79,7 @@ export default function Lacak({ ticket, complaint }: Props) {
                         </CardContent>
                     </Card>
                 )}
-            </div>
+            </main>
         </>
     );
 }

@@ -7,11 +7,25 @@ use App\Models\Complaint;
 use App\Models\Kecamatan;
 use App\Models\LpjuTiang;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 class PublicComplaintTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_public_pages_render_the_landing_page_and_complaint_form(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('welcome'));
+
+        $this->get(route('report'))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('lapor/index'));
+    }
 
     public function test_a_resident_can_submit_a_complaint_without_logging_in(): void
     {

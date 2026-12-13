@@ -141,3 +141,27 @@
         @apply bg-background text-foreground;
     }
 }
+
+.home-swiper {
+    padding-bottom: 0;
+}
+
+.home-swiper .swiper-pagination {
+    bottom: 20px;
+}
+
+.home-swiper .swiper-pagination-bullet {
+    width: 10px;
+    height: 10px;
+    background: rgb(255 255 255 / 0.55);
+    opacity: 1;
+    transition:
+        width 0.2s ease,
+        background-color 0.2s ease;
+}
+
+.home-swiper .swiper-pagination-bullet-active {
+    width: 28px;
+    border-radius: 9999px;
+    background: white;
+}

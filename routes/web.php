@@ -8,7 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Publik
-Route::get('/', [PublicComplaintController::class, 'index'])->name('home');
+Route::get('/', [PublicComplaintController::class, 'index'])->name('report');
+Route::get('/home', [PublicComplaintController::class, 'home'])->name('home');
 Route::post('/pengaduan', [PublicComplaintController::class, 'store'])
     ->middleware('throttle:10,1')   // maks 10 laporan per menit per IP
     ->name('pengaduan.store');

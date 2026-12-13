@@ -1,5 +1,5 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { CircleCheck, LoaderCircle, LocateFixed, Lightbulb, Send, TriangleAlert } from 'lucide-react';
+import { Head, useForm } from '@inertiajs/react';
+import { CircleCheck, LoaderCircle, LocateFixed, Send, TriangleAlert } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import LpjuMap from '@/components/map/lpju-map';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -106,25 +106,6 @@ export default function LaporIndex({ kategori, jenisLampu }: Props) {
             <Head title="Lapor LPJU Rusak" />
 
             <div className="min-h-screen bg-gradient-to-b from-background to-muted/40">
-                <header className="sticky top-0 z-[1000] border-b bg-background/80 backdrop-blur">
-                    <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4">
-                        <div className="flex items-center gap-2 font-semibold">
-                            <div className="rounded-lg bg-primary p-2 text-primary-foreground">
-                                <Lightbulb className="h-4 w-4" />
-                            </div>
-                            LPJU Kebumen
-                        </div>
-                        <nav className="flex gap-2">
-                            <Button variant="ghost" asChild>
-                                <Link href="/lacak">Lacak Pengaduan</Link>
-                            </Button>
-                            <Button variant="outline" asChild>
-                                <Link href="/admin">Login</Link>
-                            </Button>
-                        </nav>
-                    </div>
-                </header>
-
                 <main className="mx-auto grid max-w-7xl gap-6 p-4 lg:grid-cols-5">
                     {/* PETA */}
                     <section className="space-y-3 lg:col-span-3">
