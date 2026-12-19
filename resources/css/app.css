@@ -165,3 +165,77 @@
     border-radius: 9999px;
     background: white;
 }
+
+.status-card-glow {
+    --status-glow: #3b82f6;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 0.875rem;
+    background: color-mix(in srgb, var(--status-glow) 18%, transparent);
+    padding: 1.5px;
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--status-glow) 10%, transparent);
+    transform: translateY(0) scale(1);
+    transition:
+        transform 220ms ease,
+        box-shadow 220ms ease,
+        background-color 220ms ease;
+}
+
+.status-card-glow::before {
+    content: '';
+    position: absolute;
+    z-index: 0;
+    width: 220%;
+    aspect-ratio: 1;
+    left: -60%;
+    top: -60%;
+    background: conic-gradient(
+        from 90deg,
+        transparent 0deg,
+        transparent 55deg,
+        var(--status-glow) 78deg,
+        transparent 105deg,
+        transparent 235deg,
+        var(--status-glow) 258deg,
+        transparent 285deg,
+        transparent 360deg
+    );
+    animation: status-card-orbit 5s linear infinite;
+    opacity: 0.95;
+}
+
+.status-card-glow > * {
+    position: relative;
+    z-index: 1;
+}
+
+.status-card-glow:hover {
+    transform: translateY(-4px) scale(1.025);
+    box-shadow:
+        0 14px 34px color-mix(in srgb, var(--status-glow) 24%, transparent),
+        0 0 18px color-mix(in srgb, var(--status-glow) 18%, transparent);
+}
+
+.status-card-glow:hover::before {
+    opacity: 1;
+}
+
+@keyframes status-card-orbit {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .status-card-glow::before {
+        animation: none;
+        opacity: 0.55;
+    }
+
+    .status-card-glow,
+    .status-card-glow:hover {
+        transform: none;
+        transition: none;
+    }
+}

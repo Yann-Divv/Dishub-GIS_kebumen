@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { useEffect, useState, type SubmitEvent } from 'react';
+import type { CSSProperties } from 'react';
 import { ComplaintStatusBadge } from '@/components/complaint-status-badge';
 import LpjuMap from '@/components/map/lpju-map';
 import { Button } from '@/components/ui/button';
@@ -148,19 +149,22 @@ export default function AdminDashboard({
                 ) : (
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <OverviewCard
-                            label="Total Pengaduan"
+                            label="Total Tugas Saya"
                             value={overview.total}
                             icon={ClipboardList}
+                            color={STATUS_META.diterima.color}
                         />
                         <OverviewCard
                             label="Aktif Ditangani"
                             value={overview.active}
                             icon={Clock3}
+                            color={STATUS_META.dikerjakan.color}
                         />
                         <OverviewCard
                             label="Pengaduan Selesai"
                             value={overview.completed}
                             icon={CircleCheck}
+                            color={STATUS_META.selesai.color}
                         />
                     </div>
                 )}
@@ -393,30 +397,36 @@ function OverviewCard({
     color?: string;
 }>) {
     return (
-        <Card
-            className="overflow-hidden border-border/70 shadow-sm"
-            style={color ? { borderTopColor: color, borderTopWidth: 3 } : undefined}
+        <div
+            className="status-card-glow h-full"
+            style={
+                color
+                    ? ({ '--status-glow': color } as CSSProperties)
+                    : undefined
+            }
         >
-            <CardContent className="flex items-center justify-between p-4">
-                <div>
-                    <p className="text-xs font-medium text-muted-foreground">
-                        {label}
-                    </p>
-                    <p className="mt-2 text-3xl font-semibold tracking-tight">
-                        {value}
-                    </p>
-                </div>
-                <div
-                    className="flex size-11 items-center justify-center rounded-xl"
-                    style={
-                        color
-                            ? { backgroundColor: `${color}18`, color }
-                            : undefined
-                    }
-                >
-                    <Icon className="size-5" />
-                </div>
-            </CardContent>
-        </Card>
+            <Card className="h-full overflow-hidden border-0 bg-card shadow-sm">
+                <CardContent className="flex h-full items-center justify-between p-4">
+                    <div>
+                        <p className="text-xs font-medium text-muted-foreground">
+                            {label}
+                        </p>
+                        <p className="mt-2 text-3xl font-semibold tracking-tight">
+                            {value}
+                        </p>
+                    </div>
+                    <div
+                        className="flex size-11 items-center justify-center rounded-xl"
+                        style={
+                            color
+                                ? { backgroundColor: `${color}18`, color }
+                                : undefined
+                        }
+                    >
+                        <Icon className="size-5" />
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
     );
 }

@@ -1,7 +1,6 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ClipboardList, LayoutGrid, MapPinned, UsersRound } from 'lucide-react';
+import { LayoutGrid, UsersRound } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
 import {
@@ -14,19 +13,6 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import type { NavItem } from '@/types';
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Buat Pengaduan',
-        href: '/lapor',
-        icon: MapPinned,
-    },
-    {
-        title: 'Lacak Pengaduan',
-        href: '/lacak',
-        icon: ClipboardList,
-    },
-];
 
 export function AppSidebar() {
     const { auth } = usePage().props;
@@ -75,7 +61,6 @@ export function AppSidebar() {
             </SidebarContent>
 
             <SidebarFooter className="gap-3 px-2 pb-3">
-                <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>
