@@ -237,7 +237,7 @@ export default function Welcome() {
                                                             className="h-12 bg-white px-6 text-base text-slate-950 hover:bg-white/90"
                                                             asChild
                                                         >
-                                                            <Link href="/">
+                                                            <Link href="/lapor">
                                                                 Laporkan
                                                                 Sekarang
                                                                 <ArrowRight className="size-5" />
@@ -425,7 +425,7 @@ export default function Welcome() {
                                 className="h-14 w-full bg-slate-950 px-8 text-base hover:bg-slate-800 sm:w-auto dark:bg-white dark:text-slate-950 dark:hover:bg-slate-200"
                                 asChild
                             >
-                                <Link href="/">
+                                <Link href="/lapor">
                                     Laporkan Sekarang
                                     <ArrowRight className="size-5" />
                                 </Link>

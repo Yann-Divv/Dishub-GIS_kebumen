@@ -18,7 +18,7 @@ import type { NavItem } from '@/types';
 const footerNavItems: NavItem[] = [
     {
         title: 'Buat Pengaduan',
-        href: '/',
+        href: '/lapor',
         icon: MapPinned,
     },
     {
@@ -53,11 +53,15 @@ export function AppSidebar() {
             : [{ title: 'Dashboard', href: '/dashboard', icon: LayoutGrid }];
 
     return (
-        <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
+        <Sidebar
+            collapsible="icon"
+            variant="sidebar"
+            className="border-r border-sidebar-border/70"
+        >
+            <SidebarHeader className="px-3 py-4">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton size="lg" asChild className="h-12">
                             <Link href="/dashboard" prefetch>
                                 <AppLogo />
                             </Link>
@@ -66,11 +70,11 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent>
+            <SidebarContent className="px-1">
                 <NavMain items={mainNavItems} />
             </SidebarContent>
 
-            <SidebarFooter>
+            <SidebarFooter className="gap-3 px-2 pb-3">
                 <NavFooter items={footerNavItems} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>

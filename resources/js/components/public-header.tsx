@@ -16,7 +16,7 @@ const publicNavItems = [
     },
     {
         title: 'Buat Pengaduan',
-        href: '/',
+        href: '/lapor',
     },
     {
         title: 'Cek Pengaduan',

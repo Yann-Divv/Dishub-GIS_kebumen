@@ -14,6 +14,12 @@ class PublicComplaintTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_the_root_page_redirects_to_home(): void
+    {
+        $this->get('/')
+            ->assertRedirect(route('home'));
+    }
+
     public function test_public_pages_render_the_landing_page_and_complaint_form(): void
     {
         $this->get(route('home'))

@@ -1,6 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { ArrowLeft, Search } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { ComplaintStatusBadge } from '@/components/complaint-status-badge';
 import { ComplaintTimeline } from '@/components/complaint-timeline';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -15,10 +15,10 @@ interface Props {
     complaint: ComplaintDetail | null;
 }
 
-export default function Lacak({ ticket, complaint }: Props) {
+export default function Lacak({ ticket, complaint }: Readonly<Props>) {
     const [value, setValue] = useState(ticket ?? '');
 
-    const submit = (e: FormEvent) => {
+    const submit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         router.get(`/lacak/${value.trim()}`);
     };
@@ -29,7 +29,7 @@ export default function Lacak({ ticket, complaint }: Props) {
 
             <main className="mx-auto max-w-2xl space-y-6 p-4 py-10">
                 <Button variant="ghost" size="sm" asChild>
-                    <Link href="/">
+                    <Link href="/home">
                         <ArrowLeft /> Kembali ke peta
                     </Link>
                 </Button>

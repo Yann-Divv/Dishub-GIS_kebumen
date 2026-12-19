@@ -1,6 +1,6 @@
 import { Head, useForm } from '@inertiajs/react';
 import { CircleCheck, LoaderCircle, LocateFixed, Send, TriangleAlert } from 'lucide-react';
-import { type FormEvent, useEffect, useState } from 'react';
+import { type SubmitEvent, useEffect, useState } from 'react';
 import LpjuMap from '@/components/map/lpju-map';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -18,11 +18,11 @@ function FieldError({ message }: { message?: string }) {
 }
 
 interface Props {
-    kategori: Record<string, string>;
-    jenisLampu: Record<string, string>;
+    readonly kategori: Record<string, string>;
+    readonly jenisLampu: Record<string, string>;
 }
 
-export default function LaporIndex({ kategori, jenisLampu }: Props) {
+export default function LaporIndex({ kategori, jenisLampu }: Readonly<Props>) {
     const [markers, setMarkers] = useState<MapComplaint[]>([]);
     const [flyTo, setFlyTo] = useState<[number, number] | null>(null);
     const [duplicates, setDuplicates] = useState(0);
@@ -44,7 +44,7 @@ export default function LaporIndex({ kategori, jenisLampu }: Props) {
         fetchJson<MapComplaint[]>('/api/peta/pengaduan').then(setMarkers).catch(() => {});
 
     useEffect(() => {
-        loadMarkers();
+        void loadMarkers();
     }, []);
 
     // Cek duplikat setiap kali lokasi/kategori berubah (debounce 400 ms)
@@ -69,9 +69,11 @@ export default function LaporIndex({ kategori, jenisLampu }: Props) {
     const handlePick = (lat: number, lng: number) => {
         setData('latitude', lat);
         setData('longitude', lng);
-        reverseGeocode(lat, lng).then((addr) => {
-            if (addr) setData('address', addr);
-        });
+        void reverseGeocode(lat, lng)
+            .then((addr) => {
+                if (addr) setData('address', addr);
+            })
+            .catch(() => {});
     };
 
     const locateMe = () => {
@@ -91,7 +93,7 @@ export default function LaporIndex({ kategori, jenisLampu }: Props) {
         );
     };
 
-    const submit = (e: FormEvent) => {
+    const submit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         post('/pengaduan', { forceFormData: true });
     };

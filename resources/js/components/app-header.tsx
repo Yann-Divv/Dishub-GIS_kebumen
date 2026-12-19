@@ -56,7 +56,7 @@ const mainNavItems: NavItem[] = [
 const rightNavItems: NavItem[] = [
     {
         title: 'Buat Pengaduan',
-        href: '/',
+        href: '/lapor',
         icon: MapPinned,
     },
     {

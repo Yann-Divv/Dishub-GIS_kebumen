@@ -1,6 +1,6 @@
 import { Head, router, useForm } from '@inertiajs/react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -22,8 +22,7 @@ import {
     TableHeader,
     TableRow,
 } from '@/components/ui/table';
-import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem, Paginated } from '@/types';
+import type { Paginated } from '@/types';
 
 interface StaffRow {
     id: number;
@@ -33,15 +32,10 @@ interface StaffRow {
 }
 
 interface Props {
-    petugas: Paginated<StaffRow>;
+    readonly petugas: Paginated<StaffRow>;
 }
 
-const breadcrumbs: BreadcrumbItem[] = [
-    { title: 'Dashboard Admin', href: '/admin' },
-    { title: 'Kelola Akun Petugas', href: '/admin/petugas' },
-];
-
-export default function ManagePetugas({ petugas }: Props) {
+export default function ManagePetugas({ petugas }: Readonly<Props>) {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [editing, setEditing] = useState<StaffRow | null>(null);
     const form = useForm({
@@ -77,7 +71,7 @@ export default function ManagePetugas({ petugas }: Props) {
         form.clearErrors();
     };
 
-    const submit = (event: FormEvent) => {
+    const submit = (event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         const options = { preserveScroll: true, onSuccess: closeDialog };
 
@@ -101,7 +95,7 @@ export default function ManagePetugas({ petugas }: Props) {
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title="Kelola Akun Petugas" />
 
             <div className="space-y-6 p-4">
@@ -307,6 +301,6 @@ export default function ManagePetugas({ petugas }: Props) {
                     </form>
                 </DialogContent>
             </Dialog>
-        </AppLayout>
+        </>
     );
 }

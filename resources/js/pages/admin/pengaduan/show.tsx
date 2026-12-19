@@ -1,6 +1,6 @@
 import { Head, Link, useForm } from '@inertiajs/react';
 import { ArrowLeft, LoaderCircle, Save } from 'lucide-react';
-import { type FormEvent } from 'react';
+import { type SubmitEvent } from 'react';
 import { ComplaintStatusBadge } from '@/components/complaint-status-badge';
 import { ComplaintTimeline } from '@/components/complaint-timeline';
 import LpjuMap from '@/components/map/lpju-map';
@@ -15,28 +15,20 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import AppLayout from '@/layouts/app-layout';
 import { JENIS_LAMPU, KATEGORI, STATUS_META } from '@/lib/constants';
-import type { BreadcrumbItem, ComplaintDetail, ComplaintStatus } from '@/types';
+import type { ComplaintDetail, ComplaintStatus } from '@/types';
 
 interface Props {
-    complaint: ComplaintDetail;
-    isAdmin: boolean;
-    petugas: { id: number; name: string }[];
+    readonly complaint: ComplaintDetail;
+    readonly isAdmin: boolean;
+    readonly petugas: { id: number; name: string }[];
 }
 
-export default function ShowComplaint({ complaint, isAdmin, petugas }: Props) {
-    const breadcrumbs: BreadcrumbItem[] = [
-        {
-            title: isAdmin ? 'Dashboard Admin' : 'Dashboard Petugas',
-            href: '/admin',
-        },
-        {
-            title: complaint.ticket_number,
-            href: `/admin/pengaduan/${complaint.id}`,
-        },
-    ];
-
+export default function ShowComplaint({
+    complaint,
+    isAdmin,
+    petugas,
+}: Readonly<Props>) {
     const form = useForm({
         status: complaint.status as ComplaintStatus,
         catatan: '',
@@ -47,7 +39,7 @@ export default function ShowComplaint({ complaint, isAdmin, petugas }: Props) {
             : 'unassigned',
     });
 
-    const submit = (e: FormEvent) => {
+    const submit = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         form.patch(`/admin/pengaduan/${complaint.id}/status`, {
             preserveScroll: true,
@@ -55,7 +47,7 @@ export default function ShowComplaint({ complaint, isAdmin, petugas }: Props) {
         });
     };
 
-    const assign = (e: FormEvent) => {
+    const assign = (e: SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         assignmentForm.transform((data) => ({
             assigned_to:
@@ -69,7 +61,7 @@ export default function ShowComplaint({ complaint, isAdmin, petugas }: Props) {
     };
 
     return (
-        <AppLayout breadcrumbs={breadcrumbs}>
+        <>
             <Head title={`Pengaduan ${complaint.ticket_number}`} />
 
             <div className="grid gap-6 p-4 lg:grid-cols-3">
@@ -96,7 +88,12 @@ export default function ShowComplaint({ complaint, isAdmin, petugas }: Props) {
                         <CardContent className="grid gap-4 md:grid-cols-2">
                             <Info
                                 label="Pelapor"
-                                value={`${complaint.reporter_name} ${complaint.reporter_phone ? `(${complaint.reporter_phone})` : ''}`}
+                                value={[
+                                    complaint.reporter_name,
+                                    complaint.reporter_phone
+                                        ? `(${complaint.reporter_phone})`
+                                        : '',
+                                ].filter(Boolean).join(' ')}
                             />
                             <Info
                                 label="Kecamatan"
@@ -282,7 +279,7 @@ export default function ShowComplaint({ complaint, isAdmin, petugas }: Props) {
                     </Card>
                 </div>
             </div>
-        </AppLayout>
+        </>
     );
 }
 
@@ -290,11 +287,11 @@ function Info({
     label,
     value,
     className,
-}: {
+}: Readonly<{
     label: string;
     value: string;
     className?: string;
-}) {
+}>) {
     return (
         <div className={className}>
             <p className="text-xs text-muted-foreground">{label}</p>
