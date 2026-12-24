@@ -3,7 +3,7 @@ import { ArrowLeft, LoaderCircle, Save } from 'lucide-react';
 import { type SubmitEvent } from 'react';
 import { ComplaintStatusBadge } from '@/components/complaint-status-badge';
 import { ComplaintTimeline } from '@/components/complaint-timeline';
-import LpjuMap from '@/components/map/lpju-map';
+import LpjuMap from '@/components/map/lazy-lpju-map';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -21,16 +21,18 @@ import type { ComplaintDetail, ComplaintStatus } from '@/types';
 interface Props {
     readonly complaint: ComplaintDetail;
     readonly isAdmin: boolean;
+    readonly allowedStatuses: ComplaintStatus[];
     readonly petugas: { id: number; name: string }[];
 }
 
 export default function ShowComplaint({
     complaint,
     isAdmin,
+    allowedStatuses,
     petugas,
 }: Readonly<Props>) {
     const form = useForm({
-        status: complaint.status as ComplaintStatus,
+        status: (allowedStatuses[0] ?? complaint.status) as ComplaintStatus,
         catatan: '',
     });
     const assignmentForm = useForm({
@@ -93,7 +95,9 @@ export default function ShowComplaint({
                                     complaint.reporter_phone
                                         ? `(${complaint.reporter_phone})`
                                         : '',
-                                ].filter(Boolean).join(' ')}
+                                ]
+                                    .filter(Boolean)
+                                    .join(' ')}
                             />
                             <Info
                                 label="Kecamatan"
@@ -211,6 +215,7 @@ export default function ShowComplaint({
                                     <Label>Status</Label>
                                     <Select
                                         value={form.data.status}
+                                        disabled={allowedStatuses.length === 0}
                                         onValueChange={(v) =>
                                             form.setData(
                                                 'status',
@@ -222,17 +227,19 @@ export default function ShowComplaint({
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            {(
-                                                Object.keys(
-                                                    STATUS_META,
-                                                ) as ComplaintStatus[]
-                                            ).map((s) => (
+                                            {allowedStatuses.map((s) => (
                                                 <SelectItem key={s} value={s}>
                                                     {STATUS_META[s].label}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    {allowedStatuses.length === 0 && (
+                                        <p className="text-xs text-muted-foreground">
+                                            Status akhir — tidak ada perubahan
+                                            lanjutan.
+                                        </p>
+                                    )}
                                 </div>
 
                                 <div className="space-y-2">
@@ -256,7 +263,10 @@ export default function ShowComplaint({
                                 <Button
                                     type="submit"
                                     className="w-full"
-                                    disabled={form.processing}
+                                    disabled={
+                                        form.processing ||
+                                        allowedStatuses.length === 0
+                                    }
                                 >
                                     {form.processing ? (
                                         <LoaderCircle className="animate-spin" />
@@ -274,7 +284,9 @@ export default function ShowComplaint({
                             <CardTitle>Riwayat</CardTitle>
                         </CardHeader>
                         <CardContent>
-                            <ComplaintTimeline logs={complaint.logs} />
+                            <ComplaintTimeline
+                                activities={complaint.activities}
+                            />
                         </CardContent>
                     </Card>
                 </div>

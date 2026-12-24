@@ -30,6 +30,12 @@ class ComplaintAssignmentTest extends TestCase
             'assigned_to' => $petugas->id,
         ]);
 
+        $this->assertDatabaseHas('complaint_activities', [
+            'complaint_id' => $complaint->id,
+            'user_id' => $admin->id,
+            'tipe' => 'penugasan',
+        ]);
+
         $this->actingAs($admin)
             ->patch(route('admin.pengaduan.assign', $complaint), ['assigned_to' => $warga->id])
             ->assertRedirect()

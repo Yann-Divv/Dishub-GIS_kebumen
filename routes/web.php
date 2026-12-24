@@ -14,7 +14,9 @@ Route::get('/lapor', [PublicComplaintController::class, 'index'])->name('report'
 Route::post('/pengaduan', [PublicComplaintController::class, 'store'])
     ->middleware('throttle:10,1')   // maks 10 laporan per menit per IP
     ->name('pengaduan.store');
-Route::get('/lacak/{ticket?}', [PublicComplaintController::class, 'track'])->name('pengaduan.lacak');
+Route::get('/lacak/{ticket?}', [PublicComplaintController::class, 'track'])
+    ->middleware('throttle:30,1')   // maks 30 pelacakan per menit per IP
+    ->name('pengaduan.lacak');
 
 Route::get('/dashboard', function (Request $request) {
     return $request->user()->isPetugas()
@@ -23,7 +25,7 @@ Route::get('/dashboard', function (Request $request) {
 })->middleware('auth')->name('dashboard');
 
 // API peta (JSON)
-Route::prefix('api/peta')->name('api.peta.')->group(function () {
+Route::prefix('api/peta')->name('api.peta.')->middleware('throttle:60,1')->group(function () {
     Route::get('pengaduan', [MapController::class, 'complaints'])->name('pengaduan');
     Route::get('cek-duplikat', [MapController::class, 'duplicates'])->name('duplikat');
 });

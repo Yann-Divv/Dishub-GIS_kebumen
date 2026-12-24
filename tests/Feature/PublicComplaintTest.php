@@ -67,11 +67,43 @@ class PublicComplaintTest extends TestCase
         $this->assertSame($pole->id, $complaint->lpju_id);
         $this->assertSame('led', $complaint->lamp_type);
         $this->assertSame(ComplaintStatus::Diterima, $complaint->status);
-        $this->assertDatabaseHas('complaint_logs', [
+        $this->assertDatabaseHas('complaint_activities', [
             'complaint_id' => $complaint->id,
+            'tipe' => 'dibuat',
             'status_ke' => ComplaintStatus::Diterima->value,
         ]);
         $response->assertRedirect(route('pengaduan.lacak', $complaint->ticket_number));
+    }
+
+    public function test_a_complaint_falls_back_to_the_nearest_kecamatan_without_a_nearby_pole(): void
+    {
+        $near = Kecamatan::query()->create([
+            'nama' => 'Gombong',
+            'latitude' => -7.6114844719753,
+            'longitude' => 109.52072300091,
+        ]);
+        $far = Kecamatan::query()->create([
+            'nama' => 'Mirit',
+            'latitude' => -7.7850476502042,
+            'longitude' => 109.79349700017,
+        ]);
+
+        $response = $this->post(route('pengaduan.store'), [
+            'reporter_name' => 'Warga Kebumen',
+            'category' => 'lampu_mati',
+            'lamp_type' => 'led',
+            'description' => 'Lampu jalan sudah mati selama beberapa malam.',
+            'address' => 'Jalan Merdeka',
+            'latitude' => -7.6115,
+            'longitude' => 109.5207,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $complaint = Complaint::query()->firstOrFail();
+
+        $this->assertNull($complaint->lpju_id);
+        $this->assertSame($near->id, $complaint->kecamatan_id);
+        $this->assertNotSame($far->id, $complaint->kecamatan_id);
     }
 
     public function test_a_complaint_requires_a_supported_lamp_type(): void
@@ -135,5 +167,58 @@ class PublicComplaintTest extends TestCase
         $response->assertOk()
             ->assertJsonPath('count', 1)
             ->assertJsonPath('items.0.jarak', 11);
+    }
+
+    public function test_security_headers_are_attached_to_public_responses(): void
+    {
+        $response = $this->get(route('home'));
+
+        $response->assertOk()
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+        $this->assertStringContainsString(
+            "default-src 'self'",
+            (string) $response->headers->get('Content-Security-Policy'),
+        );
+    }
+
+    public function test_tracking_a_complaint_hides_reporter_and_staff_identifiers(): void
+    {
+        $complaint = Complaint::query()->create([
+            'reporter_name' => 'Warga Kebumen',
+            'reporter_phone' => '08123456789',
+            'category' => 'lampu_mati',
+            'description' => 'Lampu jalan sudah mati selama beberapa malam.',
+            'address' => 'Jalan Merdeka',
+            'latitude' => -7.6667,
+            'longitude' => 109.65,
+            'status' => ComplaintStatus::Diterima,
+        ]);
+        $complaint->activities()->create([
+            'tipe' => 'dibuat',
+            'status_ke' => ComplaintStatus::Diterima,
+            'catatan' => 'Pengaduan diterima dari warga.',
+        ]);
+
+        $this->get(route('pengaduan.lacak', $complaint->ticket_number))
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->component('lapor/lacak')
+                ->missing('complaint.reporter_name')
+                ->missing('complaint.reporter_phone')
+                ->missing('complaint.handled_by')
+                ->missing('complaint.user_id')
+                ->missing('complaint.activities.0.user_id')
+                ->missing('complaint.activities.0.complaint_id'));
+    }
+
+    public function test_tracking_endpoint_is_rate_limited(): void
+    {
+        for ($i = 0; $i < 30; $i++) {
+            $this->get(route('pengaduan.lacak', 'LPJU-000000-XXXXX'))->assertOk();
+        }
+
+        $this->get(route('pengaduan.lacak', 'LPJU-000000-XXXXX'))->assertStatus(429);
     }
 }

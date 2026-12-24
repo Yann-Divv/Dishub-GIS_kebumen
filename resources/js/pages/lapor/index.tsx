@@ -1,20 +1,40 @@
 import { Head, useForm } from '@inertiajs/react';
-import { CircleCheck, LoaderCircle, LocateFixed, Send, TriangleAlert } from 'lucide-react';
+import {
+    CircleCheck,
+    LoaderCircle,
+    LocateFixed,
+    Send,
+    TriangleAlert,
+} from 'lucide-react';
 import { type SubmitEvent, useEffect, useState } from 'react';
-import LpjuMap from '@/components/map/lpju-map';
+import LpjuMap from '@/components/map/lazy-lpju-map';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { fetchJson, reverseGeocode } from '@/lib/geo';
 import type { MapComplaint } from '@/types';
 
 function FieldError({ message }: { message?: string }) {
-    return message ? <p className="text-xs text-destructive">{message}</p> : null;
+    return message ? (
+        <p className="text-xs text-destructive">{message}</p>
+    ) : null;
 }
 
 interface Props {
@@ -41,7 +61,9 @@ export default function LaporIndex({ kategori, jenisLampu }: Readonly<Props>) {
     });
 
     const loadMarkers = () =>
-        fetchJson<MapComplaint[]>('/api/peta/pengaduan').then(setMarkers).catch(() => {});
+        fetchJson<MapComplaint[]>('/api/peta/pengaduan')
+            .then(setMarkers)
+            .catch(() => {});
 
     useEffect(() => {
         void loadMarkers();
@@ -49,7 +71,11 @@ export default function LaporIndex({ kategori, jenisLampu }: Readonly<Props>) {
 
     // Cek duplikat setiap kali lokasi/kategori berubah (debounce 400 ms)
     useEffect(() => {
-        if (data.latitude === null || data.longitude === null || !data.category) {
+        if (
+            data.latitude === null ||
+            data.longitude === null ||
+            !data.category
+        ) {
             setDuplicates(0);
             return;
         }
@@ -77,7 +103,8 @@ export default function LaporIndex({ kategori, jenisLampu }: Readonly<Props>) {
     };
 
     const locateMe = () => {
-        if (!navigator.geolocation) return alert('Browser tidak mendukung geolokasi.');
+        if (!navigator.geolocation)
+            return alert('Browser tidak mendukung geolokasi.');
         setLocating(true);
         navigator.geolocation.getCurrentPosition(
             ({ coords }) => {
@@ -113,12 +140,17 @@ export default function LaporIndex({ kategori, jenisLampu }: Readonly<Props>) {
                     <section className="space-y-3 lg:col-span-3">
                         <div className="flex items-end justify-between">
                             <div>
-                                <h1 className="text-2xl font-bold tracking-tight">Peta Pengaduan LPJU</h1>
+                                <h1 className="text-2xl font-bold tracking-tight">
+                                    Peta Pengaduan LPJU
+                                </h1>
                                 <p className="text-sm text-muted-foreground">
-                                    Klik peta untuk menandai lokasi tiang lampu yang bermasalah.
+                                    Klik peta untuk menandai lokasi tiang lampu
+                                    yang bermasalah.
                                 </p>
                             </div>
-                            <Badge variant="secondary">{markers.length} pengaduan terpantau</Badge>
+                            <Badge variant="secondary">
+                                {markers.length} pengaduan terpantau
+                            </Badge>
                         </div>
                         <LpjuMap
                             complaints={markers}
@@ -134,7 +166,9 @@ export default function LaporIndex({ kategori, jenisLampu }: Readonly<Props>) {
                         <Card className="shadow-lg">
                             <CardHeader>
                                 <CardTitle>Form Pengaduan</CardTitle>
-                                <CardDescription>Lengkapi data berikut! Identitas Anda aman.</CardDescription>
+                                <CardDescription>
+                                    Lengkapi data berikut! Identitas Anda aman.
+                                </CardDescription>
                             </CardHeader>
 
                             <CardContent>
@@ -148,80 +182,142 @@ export default function LaporIndex({ kategori, jenisLampu }: Readonly<Props>) {
                                                     ? `${picker.lat.toFixed(5)}, ${picker.lng.toFixed(5)}`
                                                     : 'Belum dipilih'}
                                             </div>
-                                            <Button type="button" variant="outline" onClick={locateMe} disabled={locating}>
-                                                {locating ? <LoaderCircle className="animate-spin" /> : <LocateFixed />}
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                onClick={locateMe}
+                                                disabled={locating}
+                                            >
+                                                {locating ? (
+                                                    <LoaderCircle className="animate-spin" />
+                                                ) : (
+                                                    <LocateFixed />
+                                                )}
                                                 GPS
                                             </Button>
                                         </div>
-                                        <FieldError message={errors.latitude ?? errors.longitude} />
+                                        <FieldError
+                                            message={
+                                                errors.latitude ??
+                                                errors.longitude
+                                            }
+                                        />
                                     </div>
 
                                     <div className="grid gap-3 sm:grid-cols-2">
                                         <div className="space-y-2">
-                                            <Label htmlFor="category">Kategori Masalah</Label>
-                                            <Select value={data.category} onValueChange={(v) => setData('category', v)}>
+                                            <Label htmlFor="category">
+                                                Kategori Masalah
+                                            </Label>
+                                            <Select
+                                                value={data.category}
+                                                onValueChange={(v) =>
+                                                    setData('category', v)
+                                                }
+                                            >
                                                 <SelectTrigger id="category">
                                                     <SelectValue placeholder="Pilih kategori" />
                                                 </SelectTrigger>
                                                 <SelectContent>
-                                                    {Object.entries(kategori).map(([key, label]) => (
-                                                        <SelectItem key={key} value={key}>
+                                                    {Object.entries(
+                                                        kategori,
+                                                    ).map(([key, label]) => (
+                                                        <SelectItem
+                                                            key={key}
+                                                            value={key}
+                                                        >
                                                             {label}
                                                         </SelectItem>
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <FieldError message={errors.category} />
+                                            <FieldError
+                                                message={errors.category}
+                                            />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="lamp_type">Jenis Lampu</Label>
-                                            <Select value={data.lamp_type} onValueChange={(v) => setData('lamp_type', v)}>
+                                            <Label htmlFor="lamp_type">
+                                                Jenis Lampu
+                                            </Label>
+                                            <Select
+                                                value={data.lamp_type}
+                                                onValueChange={(v) =>
+                                                    setData('lamp_type', v)
+                                                }
+                                            >
                                                 <SelectTrigger id="lamp_type">
                                                     <SelectValue placeholder="Pilih jenis lampu" />
                                                 </SelectTrigger>
                                                 <SelectContent>
-                                                    {Object.entries(jenisLampu).map(([key, label]) => (
-                                                        <SelectItem key={key} value={key}>
+                                                    {Object.entries(
+                                                        jenisLampu,
+                                                    ).map(([key, label]) => (
+                                                        <SelectItem
+                                                            key={key}
+                                                            value={key}
+                                                        >
                                                             {label}
                                                         </SelectItem>
                                                     ))}
                                                 </SelectContent>
                                             </Select>
-                                            <FieldError message={errors.lamp_type} />
+                                            <FieldError
+                                                message={errors.lamp_type}
+                                            />
                                         </div>
                                     </div>
 
                                     {duplicates > 0 && (
                                         <Alert variant="destructive">
                                             <TriangleAlert className="h-4 w-4" />
-                                            <AlertTitle>Pengaduan serupa terdeteksi</AlertTitle>
+                                            <AlertTitle>
+                                                Pengaduan serupa terdeteksi
+                                            </AlertTitle>
                                             <AlertDescription>
-                                                Ada {duplicates} pengaduan kategori sama dalam radius 50 m. Anda tetap
-                                                bisa mengirim jika kondisinya berbeda.
+                                                Ada {duplicates} pengaduan
+                                                kategori sama dalam radius 50 m.
+                                                Anda tetap bisa mengirim jika
+                                                kondisinya berbeda.
                                             </AlertDescription>
                                         </Alert>
                                     )}
 
                                     <div className="space-y-2">
-                                        <Label htmlFor="address">Alamat / Patokan</Label>
+                                        <Label htmlFor="address">
+                                            Alamat / Patokan
+                                        </Label>
                                         <Input
                                             id="address"
                                             value={data.address}
-                                            onChange={(e) => setData('address', e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'address',
+                                                    e.target.value,
+                                                )
+                                            }
                                             placeholder="Mis. depan SD Negeri 1 Kebumen"
                                         />
                                         <FieldError message={errors.address} />
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label htmlFor="description">Deskripsi Kerusakan</Label>
+                                        <Label htmlFor="description">
+                                            Deskripsi Kerusakan
+                                        </Label>
                                         <Textarea
                                             id="description"
                                             rows={3}
                                             value={data.description}
-                                            onChange={(e) => setData('description', e.target.value)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'description',
+                                                    e.target.value,
+                                                )
+                                            }
                                         />
-                                        <FieldError message={errors.description} />
+                                        <FieldError
+                                            message={errors.description}
+                                        />
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-3">
@@ -230,46 +326,79 @@ export default function LaporIndex({ kategori, jenisLampu }: Readonly<Props>) {
                                             <Input
                                                 id="name"
                                                 value={data.reporter_name}
-                                                onChange={(e) => setData('reporter_name', e.target.value)}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'reporter_name',
+                                                        e.target.value,
+                                                    )
+                                                }
                                             />
-                                            <FieldError message={errors.reporter_name} />
+                                            <FieldError
+                                                message={errors.reporter_name}
+                                            />
                                         </div>
                                         <div className="space-y-2">
-                                            <Label htmlFor="phone">No. HP (opsional)</Label>
+                                            <Label htmlFor="phone">
+                                                No. HP (opsional)
+                                            </Label>
                                             <Input
                                                 id="phone"
                                                 value={data.reporter_phone}
-                                                onChange={(e) => setData('reporter_phone', e.target.value)}
+                                                onChange={(e) =>
+                                                    setData(
+                                                        'reporter_phone',
+                                                        e.target.value,
+                                                    )
+                                                }
                                             />
                                         </div>
                                     </div>
 
                                     <div className="space-y-2">
-                                        <Label htmlFor="photo">Foto (opsional, maks 4 MB)</Label>
+                                        <Label htmlFor="photo">
+                                            Foto (opsional, maks 4 MB)
+                                        </Label>
                                         <Input
                                             id="photo"
                                             type="file"
                                             accept="image/*"
-                                            onChange={(e) => setData('photo', e.target.files?.[0] ?? null)}
+                                            onChange={(e) =>
+                                                setData(
+                                                    'photo',
+                                                    e.target.files?.[0] ?? null,
+                                                )
+                                            }
                                         />
                                         {progress && (
                                             <div className="h-1.5 w-full rounded bg-muted">
                                                 <div
                                                     className="h-full rounded bg-primary transition-all"
-                                                    style={{ width: `${progress.percentage}%` }}
+                                                    style={{
+                                                        width: `${progress.percentage}%`,
+                                                    }}
                                                 />
                                             </div>
                                         )}
                                         <FieldError message={errors.photo} />
                                     </div>
 
-                                    <Button type="submit" size="lg" className="w-full" disabled={processing}>
-                                        {processing ? <LoaderCircle className="animate-spin" /> : <Send />}
+                                    <Button
+                                        type="submit"
+                                        size="lg"
+                                        className="w-full"
+                                        disabled={processing}
+                                    >
+                                        {processing ? (
+                                            <LoaderCircle className="animate-spin" />
+                                        ) : (
+                                            <Send />
+                                        )}
                                         Kirim Pengaduan
                                     </Button>
 
                                     <p className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
-                                        <CircleCheck className="h-3.5 w-3.5" /> Anda akan diarahkan ke halaman pelacakan
+                                        <CircleCheck className="h-3.5 w-3.5" />{' '}
+                                        Anda akan diarahkan ke halaman pelacakan
                                     </p>
                                 </form>
                             </CardContent>

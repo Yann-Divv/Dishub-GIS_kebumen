@@ -20,11 +20,13 @@ class LpjuTiang extends Model
         return ['latitude' => 'float', 'longitude' => 'float'];
     }
 
+    /** @return BelongsTo<Kecamatan, $this> */
     public function kecamatan(): BelongsTo
     {
         return $this->belongsTo(Kecamatan::class);
     }
 
+    /** @return HasMany<Complaint, $this> */
     public function complaints(): HasMany
     {
         return $this->hasMany(Complaint::class, 'lpju_id');

@@ -17,10 +17,19 @@ export interface MapComplaint {
     address: string;
     created_at: string;
 }
-export interface ComplaintLog {
+export type ComplaintActivityType = 'dibuat' | 'status' | 'penugasan';
+export interface ComplaintActivity {
     id: number;
-    status_ke: ComplaintStatus;
+    tipe: ComplaintActivityType;
+    status_dari: ComplaintStatus | null;
+    status_ke: ComplaintStatus | null;
     catatan: string | null;
+    meta: {
+        dari: number | null;
+        dari_nama: string | null;
+        ke: number | null;
+        ke_nama: string | null;
+    } | null;
     created_at: string;
     user?: { name: string } | null;
 }
@@ -34,7 +43,7 @@ export interface ComplaintDetail extends MapComplaint {
     photo_path: string | null;
     kecamatan?: { nama: string } | null;
     lpju?: { kode: string; alamat: string } | null;
-    logs: ComplaintLog[];
+    activities: ComplaintActivity[];
 }
 export interface Paginated<T> {
     data: T[];

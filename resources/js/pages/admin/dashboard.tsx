@@ -10,7 +10,7 @@ import type { ComponentType } from 'react';
 import { useEffect, useState, type SubmitEvent } from 'react';
 import type { CSSProperties } from 'react';
 import { ComplaintStatusBadge } from '@/components/complaint-status-badge';
-import LpjuMap from '@/components/map/lpju-map';
+import LpjuMap from '@/components/map/lazy-lpju-map';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -25,11 +25,7 @@ import {
 } from '@/components/ui/table';
 import { KATEGORI, STATUS_META } from '@/lib/constants';
 import { fetchJson } from '@/lib/geo';
-import type {
-    ComplaintStatus,
-    MapComplaint,
-    Paginated,
-} from '@/types';
+import type { ComplaintStatus, MapComplaint, Paginated } from '@/types';
 
 interface Row {
     id: number;
@@ -197,7 +193,9 @@ export default function AdminDashboard({
                 <Card className="overflow-hidden border-border/70 shadow-sm">
                     <div className="flex items-center justify-between border-b px-4 py-3">
                         <div>
-                            <h2 className="text-sm font-semibold">Peta Pengaduan</h2>
+                            <h2 className="text-sm font-semibold">
+                                Peta Pengaduan
+                            </h2>
                             <p className="text-xs text-muted-foreground">
                                 Lokasi laporan berdasarkan filter aktif
                             </p>
@@ -244,9 +242,7 @@ export default function AdminDashboard({
                             placeholder="Cari tiket / alamat…"
                             className="bg-background md:w-64"
                         />
-                        <Button type="submit">
-                            Cari
-                        </Button>
+                        <Button type="submit">Cari</Button>
                     </form>
                 </div>
 
@@ -254,7 +250,9 @@ export default function AdminDashboard({
                 <Card className="overflow-hidden border-border/70 shadow-sm">
                     <div className="flex items-center justify-between border-b px-4 py-3">
                         <div>
-                            <h2 className="text-sm font-semibold">Daftar Pengaduan</h2>
+                            <h2 className="text-sm font-semibold">
+                                Daftar Pengaduan
+                            </h2>
                             <p className="text-xs text-muted-foreground">
                                 {complaints.total} laporan ditemukan
                             </p>
@@ -262,76 +260,79 @@ export default function AdminDashboard({
                     </div>
                     <CardContent className="p-0">
                         <div className="overflow-x-auto">
-                        <Table className="min-w-[760px]">
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Tiket</TableHead>
-                                    <TableHead>Kategori</TableHead>
-                                    <TableHead>Alamat</TableHead>
-                                    {isAdmin && <TableHead>Petugas</TableHead>}
-                                    <TableHead>Status</TableHead>
-                                    <TableHead>Tanggal</TableHead>
-                                    <TableHead className="text-right">
-                                        Aksi
-                                    </TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {complaints.data.map((row) => (
-                                    <TableRow key={row.id}>
-                                        <TableCell className="font-mono text-xs">
-                                            {row.ticket_number}
-                                        </TableCell>
-                                        <TableCell>
-                                            {KATEGORI[row.category] ??
-                                                row.category}
-                                        </TableCell>
-                                        <TableCell className="max-w-xs truncate">
-                                            {row.address}
-                                        </TableCell>
-                                        {isAdmin && (
-                                            <TableCell>
-                                                {row.assigned_petugas?.name ??
-                                                    'Belum ditugaskan'}
-                                            </TableCell>
-                                        )}
-                                        <TableCell>
-                                            <ComplaintStatusBadge
-                                                status={row.status}
-                                            />
-                                        </TableCell>
-                                        <TableCell className="text-xs text-muted-foreground">
-                                            {new Date(
-                                                row.created_at,
-                                            ).toLocaleDateString('id-ID')}
-                                        </TableCell>
-                                        <TableCell className="text-right">
-                                            <Button
-                                                variant="outline"
-                                                size="sm"
-                                                asChild
-                                            >
-                                                <Link
-                                                    href={`/admin/pengaduan/${row.id}`}
-                                                >
-                                                    Detail
-                                                </Link>
-                                            </Button>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                                {complaints.data.length === 0 && (
+                            <Table className="min-w-[760px]">
+                                <TableHeader>
                                     <TableRow>
-                                        <TableCell
-                                            colSpan={isAdmin ? 7 : 6}
-                                            className="py-10 text-center text-muted-foreground"
-                                        >
-                                            Tidak ada data.
-                                        </TableCell>
+                                        <TableHead>Tiket</TableHead>
+                                        <TableHead>Kategori</TableHead>
+                                        <TableHead>Alamat</TableHead>
+                                        {isAdmin && (
+                                            <TableHead>Petugas</TableHead>
+                                        )}
+                                        <TableHead>Status</TableHead>
+                                        <TableHead>Tanggal</TableHead>
+                                        <TableHead className="text-right">
+                                            Aksi
+                                        </TableHead>
                                     </TableRow>
-                                )}
-                            </TableBody>
-                        </Table>
+                                </TableHeader>
+                                <TableBody>
+                                    {complaints.data.map((row) => (
+                                        <TableRow key={row.id}>
+                                            <TableCell className="font-mono text-xs">
+                                                {row.ticket_number}
+                                            </TableCell>
+                                            <TableCell>
+                                                {KATEGORI[row.category] ??
+                                                    row.category}
+                                            </TableCell>
+                                            <TableCell className="max-w-xs truncate">
+                                                {row.address}
+                                            </TableCell>
+                                            {isAdmin && (
+                                                <TableCell>
+                                                    {row.assigned_petugas
+                                                        ?.name ??
+                                                        'Belum ditugaskan'}
+                                                </TableCell>
+                                            )}
+                                            <TableCell>
+                                                <ComplaintStatusBadge
+                                                    status={row.status}
+                                                />
+                                            </TableCell>
+                                            <TableCell className="text-xs text-muted-foreground">
+                                                {new Date(
+                                                    row.created_at,
+                                                ).toLocaleDateString('id-ID')}
+                                            </TableCell>
+                                            <TableCell className="text-right">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    asChild
+                                                >
+                                                    <Link
+                                                        href={`/admin/pengaduan/${row.id}`}
+                                                    >
+                                                        Detail
+                                                    </Link>
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                    {complaints.data.length === 0 && (
+                                        <TableRow>
+                                            <TableCell
+                                                colSpan={isAdmin ? 7 : 6}
+                                                className="py-10 text-center text-muted-foreground"
+                                            >
+                                                Tidak ada data.
+                                            </TableCell>
+                                        </TableRow>
+                                    )}
+                                </TableBody>
+                            </Table>
                         </div>
 
                         <div className="flex items-center justify-between p-4 text-sm">

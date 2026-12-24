@@ -75,7 +75,7 @@ export default function Lacak({ ticket, complaint }: Readonly<Props>) {
                                 </span>
                             </p>
                             <p className="text-sm text-muted-foreground">{complaint.address}</p>
-                            <ComplaintTimeline logs={complaint.logs} />
+                            <ComplaintTimeline activities={complaint.activities} />
                         </CardContent>
                     </Card>
                 )}

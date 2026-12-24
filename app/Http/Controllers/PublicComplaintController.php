@@ -2,16 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ComplaintActivityType;
 use App\Enums\ComplaintStatus;
 use App\Http\Requests\StoreComplaintRequest;
 use App\Models\Complaint;
+use App\Models\Kecamatan;
 use App\Models\LpjuTiang;
 use App\Support\Geo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
-use Illuminate\Http\Request;
 
 class PublicComplaintController extends Controller
 {
@@ -31,13 +32,13 @@ class PublicComplaintController extends Controller
     public function store(StoreComplaintRequest $request): RedirectResponse
     {
         $data = $request->safe()->except('photo');
-        $lat  = (float) $data['latitude'];
-        $lng  = (float) $data['longitude'];
+        $lat = (float) $data['latitude'];
+        $lng = (float) $data['longitude'];
         $photoPath = $request->file('photo')?->store('pengaduan', 'public');
 
         $complaint = DB::transaction(function () use ($data, $lat, $lng, $request, $photoPath) {
             // GIS: cari tiang LPJU terdekat dalam radius yang ditentukan
-            $radius   = (int) config('lpju.radius_tiang_meter');
+            $radius = (int) config('lpju.radius_tiang_meter');
             $bounds = Geo::boundingBox($lat, $lng, $radius);
 
             $lpju = LpjuTiang::query()
@@ -56,16 +57,18 @@ class PublicComplaintController extends Controller
 
             $complaint = Complaint::create([
                 ...$data,
-                'status'       => ComplaintStatus::Diterima,
-                'user_id'      => $request->user()?->id,
-                'lpju_id'      => $lpju['id'] ?? null,
-                'kecamatan_id' => $lpju['kecamatan_id'] ?? null,
-                'photo_path'   => $photoPath,
+                'status' => ComplaintStatus::Diterima,
+                'user_id' => $request->user()?->id,
+                'lpju_id' => $lpju['id'] ?? null,
+                // Jika tidak ada tiang LPJU di radius, tentukan kecamatan terdekat sebagai cadangan.
+                'kecamatan_id' => $lpju['kecamatan_id'] ?? Kecamatan::nearestTo($lat, $lng)?->id,
+                'photo_path' => $photoPath,
             ]);
 
-            $complaint->logs()->create([
+            $complaint->activities()->create([
+                'tipe' => ComplaintActivityType::Dibuat,
                 'status_ke' => ComplaintStatus::Diterima,
-                'catatan'   => 'Pengaduan diterima dari warga.',
+                'catatan' => 'Pengaduan diterima dari warga.',
             ]);
 
             return $complaint;
@@ -79,14 +82,14 @@ class PublicComplaintController extends Controller
     public function track(?string $ticket = null): Response
     {
         $complaint = $ticket
-            ? Complaint::with(['logs' => fn ($q) => $q->oldest()])
+            ? Complaint::with('activities')
                 ->where('ticket_number', $ticket)
                 ->first()
                 ?->makeHidden(['reporter_name', 'reporter_phone', 'handled_by', 'user_id'])
             : null;
 
         return Inertia::render('lapor/lacak', [
-            'ticket'    => $ticket,
+            'ticket' => $ticket,
             'complaint' => $complaint,
         ]);
     }
